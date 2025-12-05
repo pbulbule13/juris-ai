@@ -1,0 +1,253 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "juris-ai"
+version = "0.1.0"
+description = "Enterprise Legal AI Platform - High-precision legal research and drafting with zero-trust citations"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [
+    { name = "Juris-AI Team" }
+]
+keywords = ["legal", "ai", "rag", "llm", "fastapi", "langchain", "pinecone"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Legal Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Framework :: FastAPI",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+dependencies = [
+    # Web Framework
+    "fastapi>=0.109.0",
+    "uvicorn[standard]>=0.27.0",
+    "mangum>=0.17.0",  # Lambda adapter
+    "python-multipart>=0.0.6",
+    "websockets>=12.0",
+
+    # Validation & Settings
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+    "email-validator>=2.1.0",
+
+    # Database
+    "sqlalchemy[asyncio]>=2.0.25",
+    "asyncpg>=0.29.0",
+    "alembic>=1.13.0",
+    "pgvector>=0.2.4",
+
+    # Redis & Caching
+    "redis>=5.0.0",
+    "hiredis>=2.3.0",
+
+    # AI/ML - LangChain & Agents
+    "langchain>=0.1.0",
+    "langchain-core>=0.1.0",
+    "langchain-community>=0.0.10",
+    "langchain-anthropic>=0.1.0",
+    "langgraph>=0.0.20",
+
+    # LLM Providers
+    "anthropic>=0.18.0",
+    "openai>=1.10.0",
+    "cohere>=4.40",
+
+    # Vector Database
+    "pinecone-client>=3.0.0",
+
+    # Embeddings
+    "sentence-transformers>=2.3.0",
+    "transformers>=4.37.0",
+    "torch>=2.1.0",
+
+    # Document Processing
+    "unstructured[pdf,docx,msg]>=0.12.0",
+    "pymupdf>=1.23.0",
+    "python-docx>=1.1.0",
+    "extract-msg>=0.48.0",
+    "pytesseract>=0.3.10",
+    "pdf2image>=1.17.0",
+
+    # Search & NLP
+    "elasticsearch>=8.11.0",
+    "nltk>=3.8.1",
+    "spacy>=3.7.0",
+
+    # HTTP & Async
+    "httpx>=0.26.0",
+    "aiofiles>=23.2.0",
+
+    # Task Queue
+    "celery[redis]>=5.3.0",
+
+    # AWS SDK
+    "boto3>=1.34.0",
+    "aioboto3>=12.3.0",
+
+    # Security
+    "python-jose[cryptography]>=3.3.0",
+    "passlib[bcrypt]>=1.7.4",
+    "argon2-cffi>=23.1.0",
+
+    # Utilities
+    "python-dateutil>=2.8.2",
+    "tenacity>=8.2.0",
+    "structlog>=24.1.0",
+    "orjson>=3.9.0",
+    "pyyaml>=6.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=4.1.0",
+    "pytest-env>=1.1.0",
+    "httpx>=0.26.0",
+    "ruff>=0.1.0",
+    "black>=24.1.0",
+    "mypy>=1.8.0",
+    "pre-commit>=3.6.0",
+    "ipython>=8.20.0",
+    "rich>=13.7.0",
+]
+
+airflow = [
+    "apache-airflow>=2.8.0",
+    "apache-airflow-providers-amazon>=8.0.0",
+    "apache-airflow-providers-celery>=3.5.0",
+    "apache-airflow-providers-redis>=3.5.0",
+]
+
+ml = [
+    "vllm>=0.3.0",
+    "onnxruntime>=1.16.0",
+    "accelerate>=0.26.0",
+    "bitsandbytes>=0.42.0",
+]
+
+[project.scripts]
+juris-ai = "juris_ai.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/juris-ai/juris-ai"
+Documentation = "https://docs.juris-ai.com"
+Repository = "https://github.com/juris-ai/juris-ai"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/juris_ai"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+]
+
+# Ruff Configuration
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # Pyflakes
+    "I",      # isort
+    "B",      # flake8-bugbear
+    "C4",     # flake8-comprehensions
+    "UP",     # pyupgrade
+    "ARG",    # flake8-unused-arguments
+    "SIM",    # flake8-simplify
+]
+ignore = [
+    "E501",   # line too long (handled by black)
+    "B008",   # do not perform function calls in argument defaults
+    "B904",   # raise without from inside except
+]
+
+[tool.ruff.per-file-ignores]
+"__init__.py" = ["F401"]
+"tests/*" = ["ARG"]
+
+[tool.ruff.isort]
+known-first-party = ["juris_ai"]
+
+# Black Configuration
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+include = '\.pyi?$'
+
+# MyPy Configuration
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+follow_imports = "silent"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = [
+    "celery.*",
+    "redis.*",
+    "langchain.*",
+    "langgraph.*",
+    "pinecone.*",
+    "cohere.*",
+    "anthropic.*",
+    "unstructured.*",
+]
+ignore_missing_imports = true
+
+# Pytest Configuration
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+asyncio_mode = "auto"
+addopts = [
+    "-v",
+    "--tb=short",
+    "--strict-markers",
+    "-ra",
+]
+markers = [
+    "slow: marks tests as slow",
+    "integration: marks tests as integration tests",
+    "e2e: marks tests as end-to-end tests",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+# Coverage Configuration
+[tool.coverage.run]
+source = ["src/juris_ai"]
+branch = true
+omit = [
+    "*/tests/*",
+    "*/__init__.py",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+]

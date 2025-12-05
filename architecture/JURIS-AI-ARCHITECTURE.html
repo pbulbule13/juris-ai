@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juris-AI | Enterprise Legal AI Architecture</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Professional Light Theme */
+            --primary: #1e3a5f;
+            --primary-light: #2563eb;
+            --secondary: #0f766e;
+            --accent: #0891b2;
+            --accent-light: #22d3ee;
+
+            /* Backgrounds */
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-code: #f1f5f9;
+            --bg-mermaid: #ffffff;
+
+            /* Text */
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+
+            /* Borders */
+            --border: #e2e8f0;
+            --border-light: #f1f5f9;
+
+            /* Status Colors */
+            --success: #059669;
+            --success-bg: #d1fae5;
+            --warning: #d97706;
+            --warning-bg: #fef3c7;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+            --info: #2563eb;
+            --info-bg: #dbeafe;
+
+            /* Shadows */
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-primary);
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            margin: -2rem -2rem 2rem -2rem;
+            border-radius: 0 0 24px 24px;
+        }
+
+        .logo {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.02em;
+        }
+
+        .tagline {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.25rem;
+            max-width: 700px;
+            margin: 0 auto 1.5rem;
+            font-weight: 400;
+        }
+
+        .badges {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .badge-icon {
+            margin-right: 0.5rem;
+        }
+
+        /* Navigation */
+        nav {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 2rem;
+            position: sticky;
+            top: 1rem;
+            z-index: 100;
+            box-shadow: var(--shadow-md);
+        }
+
+        nav h3 {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 600;
+        }
+
+        nav ul {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            list-style: none;
+        }
+
+        nav a {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: var(--bg-page);
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            border: 1px solid var(--border);
+        }
+
+        nav a:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow);
+        }
+
+        /* Sections */
+        section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        section h2 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+        }
+
+        section h2::before {
+            content: '';
+            width: 4px;
+            height: 28px;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 4px;
+        }
+
+        .description {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 1rem;
+            line-height: 1.8;
+        }
+
+        /* Mermaid Diagrams */
+        .mermaid {
+            background: var(--bg-mermaid);
+            border-radius: 12px;
+            padding: 1.5rem;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            margin: 1rem 0;
+        }
+
+        /* Tech Stack Grid */
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .tech-item {
+            background: var(--bg-page);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: all 0.2s ease;
+        }
+
+        .tech-item:hover {
+            border-color: var(--accent);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .tech-item h4 {
+            color: var(--primary);
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+
+        .tech-item ul {
+            list-style: none;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .tech-item li {
+            padding: 0.35rem 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .tech-item li::before {
+            content: '→';
+            color: var(--accent);
+            margin-right: 0.5rem;
+            font-weight: 600;
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.25rem;
+            margin: 1.5rem 0;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, var(--bg-page) 0%, var(--bg-card) 100%);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--primary-light);
+            box-shadow: var(--shadow-md);
+        }
+
+        .feature-card h4 {
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            font-size: 0.9rem;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        th, td {
+            padding: 1rem 1.25rem;
+            text-align: left;
+        }
+
+        th {
+            background: var(--bg-page);
+            color: var(--primary);
+            font-weight: 600;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: var(--bg-page);
+        }
+
+        /* Code */
+        code {
+            background: var(--bg-code);
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', 'Monaco', 'Menlo', monospace;
+            font-size: 0.85rem;
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+
+        pre {
+            background: var(--bg-code);
+            padding: 1.5rem;
+            border-radius: 12px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', 'Monaco', 'Menlo', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border);
+            margin-top: 2rem;
+            background: var(--bg-card);
+            border-radius: 16px 16px 0 0;
+        }
+
+        footer strong {
+            color: var(--primary);
+        }
+
+        /* Print Styles */
+        @media print {
+            body { background: white; }
+            nav { display: none; }
+            section { break-inside: avoid; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            nav ul { flex-direction: column; }
+            .logo { font-size: 2.5rem; }
+            header { padding: 2rem 1rem; margin: -1rem -1rem 1rem -1rem; }
+            section { padding: 1.5rem; }
+        }
+
+        /* Status Indicators */
+        .status-verified { color: var(--success); }
+        .status-warning { color: var(--warning); }
+        .status-danger { color: var(--danger); }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-page);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">Juris-AI</div>
+            <p class="tagline">Enterprise-Grade Legal Research & Drafting AI System with Zero-Trust Citation Protocol</p>
+            <div class="badges">
+                <span class="badge"><span class="badge-icon">🔍</span> RAG Pipeline</span>
+                <span class="badge"><span class="badge-icon">🤖</span> Multi-Agent</span>
+                <span class="badge"><span class="badge-icon">👤</span> Human-in-Loop</span>
+                <span class="badge"><span class="badge-icon">✓</span> Zero Hallucination</span>
+            </div>
+        </header>
+
+        <nav>
+            <h3>Architecture Diagrams</h3>
+            <ul>
+                <li><a href="#overview">System Overview</a></li>
+                <li><a href="#data-ingestion">Data Ingestion</a></li>
+                <li><a href="#rag-pipeline">RAG Pipeline</a></li>
+                <li><a href="#agent-architecture">Agent Architecture</a></li>
+                <li><a href="#citation-protocol">Citation Protocol</a></li>
+                <li><a href="#email-workflow">Email Workflow</a></li>
+                <li><a href="#aws-deployment">AWS Deployment</a></li>
+                <li><a href="#security">Security Layer</a></li>
+                <li><a href="#database">Database Schema</a></li>
+                <li><a href="#api">API Architecture</a></li>
+                <li><a href="#monitoring">Monitoring Stack</a></li>
+                <li><a href="#tech-stack">Tech Stack</a></li>
+            </ul>
+        </nav>
+
+        <!-- ==================== SYSTEM OVERVIEW ==================== -->
+        <section id="overview">
+            <h2>System Overview Architecture</h2>
+            <p class="description">
+                High-level view of Juris-AI's enterprise architecture. The system combines a fine-tuned LLM with RAG,
+                multi-agent orchestration, and human-in-the-loop validation to deliver legally accurate, citation-backed responses.
+            </p>
+            <div class="mermaid">
+flowchart TB
+    subgraph ClientLayer["Client Layer"]
+        WebApp["Web Application\nReact + Next.js"]
+        EmailGateway["Email Gateway\nEML/MSG Parser"]
+        API["REST/GraphQL API\nFastAPI"]
+        SDK["Client SDK\nPython/TypeScript"]
+    end
+
+    subgraph Gateway["API Gateway & Security"]
+        Kong["Kong API Gateway"]
+        Auth["Auth Service\nJWT + OAuth2"]
+        RateLimit["Rate Limiter\nRedis"]
+        WAF["AWS WAF"]
+    end
+
+    subgraph Orchestration["Agent Orchestration Layer"]
+        LangGraph["LangGraph\nWorkflow Engine"]
+
+        subgraph Agents["Specialized Agents"]
+            ResearchAgent["Research Agent"]
+            DraftingAgent["Drafting Agent"]
+            CitationAgent["Citation Agent"]
+            ComplianceAgent["Compliance Agent"]
+            ReviewAgent["Review Agent"]
+        end
+
+        AgentRouter["Agent Router\nTask Classification"]
+    end
+
+    subgraph RAGCore["RAG Core Engine"]
+        QueryProcessor["Query Processor\nIntent + Entity Extraction"]
+
+        subgraph Retrieval["Retrieval Pipeline"]
+            HybridSearch["Hybrid Search\nDense + Sparse"]
+            Pinecone["Pinecone Serverless\nVector Store"]
+            BM25["BM25 Index\nKeyword Search"]
+        end
+
+        Reranker["Cohere Rerank 3.5\nCross-Encoder"]
+        ContextBuilder["Context Builder\nChunk Assembly"]
+    end
+
+    subgraph LLMLayer["LLM Layer"]
+        FineTunedLlama["Fine-Tuned Llama 3.1 70B\nLegal Domain"]
+        Claude["Claude Opus 4.1\nReasoning + Drafting"]
+        ModelRouter["Model Router\nTask-Based Selection"]
+    end
+
+    subgraph Validation["Validation Layer"]
+        CitationValidator["Citation Validator\nZero-Trust Protocol"]
+        FactChecker["Fact Checker"]
+        HumanArbiter["Human Arbiter\nCompliance Review"]
+        QualityGate["Quality Gate\nThreshold Checks"]
+    end
+
+    subgraph DataLayer["Data Layer"]
+        PostgreSQL["PostgreSQL\nMetadata + Users"]
+        Redis["Redis Cluster\nCache + Sessions"]
+        S3["AWS S3\nDocument Store"]
+        CitationDB["Citation Database\nValidated References"]
+    end
+
+    ClientLayer --> Gateway
+    Gateway --> Orchestration
+    Orchestration --> RAGCore
+    RAGCore --> LLMLayer
+    LLMLayer --> Validation
+    Validation --> DataLayer
+    Validation --> ClientLayer
+            </div>
+        </section>
+
+        <!-- ==================== DATA INGESTION ==================== -->
+        <section id="data-ingestion">
+            <h2>Data Ingestion Pipeline</h2>
+            <p class="description">
+                Automated data ingestion using Apache Airflow for orchestration. Supports multiple document formats
+                including PDF, DOCX, EML, MSG, and structured Excel/CSV for citation databases.
+            </p>
+            <div class="mermaid">
+flowchart LR
+    subgraph Sources["Data Sources"]
+        S3Raw["S3 Raw Documents\nPDFs, DOCX, TXT"]
+        S3Citations["S3 Citation Bank\nCase Law References"]
+        EmailInbox["Email Inbox\nEML/MSG Files"]
+        APIFeeds["External APIs\nLegal Databases"]
+        ManualUpload["Manual Upload\nWeb Interface"]
+    end
+
+    subgraph Airflow["Apache Airflow Orchestration"]
+        direction TB
+        Scheduler["DAG Scheduler\nCron + Event Triggers"]
+
+        subgraph DAGs["Processing DAGs"]
+            DocIngestionDAG["Document Ingestion DAG"]
+            CitationDAG["Citation Update DAG"]
+            EmailDAG["Email Processing DAG"]
+            EmbeddingDAG["Embedding Generation DAG"]
+        end
+
+        TaskQueue["Celery Task Queue\nRedis Broker"]
+    end
+
+    subgraph Processing["Document Processing"]
+        Parser["Universal Parser\nunstructured.io"]
+        OCR["OCR Engine\nTesseract + AWS Textract"]
+        Chunker["Smart Chunker\nSemantic Splitting"]
+        Cleaner["Text Cleaner\nLegal Normalization"]
+        MetadataExtractor["Metadata Extractor\nDates, Parties, Citations"]
+    end
+
+    subgraph Embedding["Embedding Generation"]
+        EmbedModel["Embedding Model\nlegal-bert-base"]
+        SparseEncoder["Sparse Encoder\nSPLADE++"]
+        BatchProcessor["Batch Processor\nGPU Optimized"]
+    end
+
+    subgraph Storage["Vector & Document Storage"]
+        PineconeIndex["Pinecone Index\nHybrid Vectors"]
+        PostgresMeta["PostgreSQL\nDocument Metadata"]
+        S3Processed["S3 Processed\nClean Documents"]
+        ElasticSearch["Elasticsearch\nFull-Text Index"]
+    end
+
+    Sources --> Airflow
+    Airflow --> Processing
+    Processing --> Embedding
+    Embedding --> Storage
+
+    DocIngestionDAG --> Parser
+    EmailDAG --> Parser
+    CitationDAG --> MetadataExtractor
+    Parser --> OCR
+    OCR --> Chunker
+    Chunker --> Cleaner
+    Cleaner --> MetadataExtractor
+    MetadataExtractor --> EmbedModel
+    MetadataExtractor --> SparseEncoder
+    EmbedModel --> BatchProcessor
+    SparseEncoder --> BatchProcessor
+    BatchProcessor --> PineconeIndex
+    BatchProcessor --> PostgresMeta
+            </div>
+
+            <div class="tech-stack">
+                <div class="tech-item">
+                    <h4>Document Parsing</h4>
+                    <ul>
+                        <li>unstructured.io</li>
+                        <li>PyMuPDF (fitz)</li>
+                        <li>python-docx</li>
+                        <li>extract-msg</li>
+                    </ul>
+                </div>
+                <div class="tech-item">
+                    <h4>Orchestration</h4>
+                    <ul>
+                        <li>Apache Airflow 2.x</li>
+                        <li>Celery Workers</li>
+                        <li>Redis Broker</li>
+                        <li>Flower Monitoring</li>
+                    </ul>
+                </div>
+                <div class="tech-item">
+                    <h4>Embeddings</h4>
+                    <ul>
+                        <li>sentence-transformers</li>
+                        <li>legal-bert-base</li>
+                        <li>SPLADE++ Sparse</li>
+                        <li>Cohere Embed v3</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== RAG PIPELINE ==================== -->
+        <section id="rag-pipeline">
+            <h2>Precision RAG Pipeline</h2>
+            <p class="description">
+                Two-stage hybrid retrieval with dense semantic search + sparse keyword matching, followed by
+                cross-encoder reranking. This architecture ensures both conceptual understanding and exact
+                statute/citation matching.
+            </p>
+            <div class="mermaid">
+flowchart TB
+    subgraph Input["Query Input"]
+        RawQuery["User Query"]
+        QueryExpander["Query Expander\nSynonym + Legal Terms"]
+        IntentClassifier["Intent Classifier\nResearch/Draft/Review"]
+        EntityExtractor["Entity Extractor\nCases, Statutes, Parties"]
+    end
+
+    subgraph HybridRetrieval["Hybrid Retrieval"]
+        subgraph DenseSearch["Dense Semantic Search"]
+            QueryEmbed["Query Embedding\nlegal-bert-base"]
+            PineconeQuery["Pinecone Query\nANN Search k=100"]
+            DenseResults["Dense Results\nSemantic Matches"]
+        end
+
+        subgraph SparseSearch["Sparse Keyword Search"]
+            BM25Query["BM25 Query\nTF-IDF Scoring"]
+            ElasticQuery["Elasticsearch\nExact Match"]
+            SparseResults["Sparse Results\nKeyword Matches"]
+        end
+
+        ScoreFusion["Score Fusion\nalpha=0.7 dense + 0.3 sparse"]
+    end
+
+    subgraph Reranking["Reranking Stage"]
+        CandidatePool["Candidate Pool\nTop 50 Results"]
+        CohereRerank["Cohere Rerank 3.5\nCross-Encoder"]
+        RelevanceScores["Relevance Scores\n0.0 - 1.0"]
+        TopK["Top-K Selection\nk=10"]
+    end
+
+    subgraph ContextAssembly["Context Assembly"]
+        ChunkRetriever["Chunk Retriever\nParent-Child Links"]
+        ContextWindow["Context Window\nMax 32K tokens"]
+        MetadataEnricher["Metadata Enricher\nSource, Date, Court"]
+        PromptBuilder["Prompt Builder\nSystem + Context + Query"]
+    end
+
+    subgraph LLMGeneration["LLM Generation"]
+        ModelSelect["Model Selector\nTask-Based Routing"]
+        Llama["Llama 3.1 70B\nResearch Tasks"]
+        Claude["Claude Opus\nComplex Drafting"]
+        ResponseGen["Response Generation\nStreaming Output"]
+    end
+
+    RawQuery --> QueryExpander
+    QueryExpander --> IntentClassifier
+    IntentClassifier --> EntityExtractor
+    EntityExtractor --> QueryEmbed
+    EntityExtractor --> BM25Query
+
+    QueryEmbed --> PineconeQuery
+    PineconeQuery --> DenseResults
+    BM25Query --> ElasticQuery
+    ElasticQuery --> SparseResults
+
+    DenseResults --> ScoreFusion
+    SparseResults --> ScoreFusion
+    ScoreFusion --> CandidatePool
+    CandidatePool --> CohereRerank
+    CohereRerank --> RelevanceScores
+    RelevanceScores --> TopK
+
+    TopK --> ChunkRetriever
+    ChunkRetriever --> ContextWindow
+    ContextWindow --> MetadataEnricher
+    MetadataEnricher --> PromptBuilder
+    PromptBuilder --> ModelSelect
+    ModelSelect --> Llama
+    ModelSelect --> Claude
+    Llama --> ResponseGen
+    Claude --> ResponseGen
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h4>Hybrid Search Formula</h4>
+                    <p><code>score = α × dense_score + (1-α) × sparse_score</code><br/>
+                    Default α = 0.7 for semantic-heavy queries, adjustable per use case.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>Reranking Boost</h4>
+                    <p>Cross-encoder reranking improves retrieval quality by up to 48% (Databricks research),
+                    critical for legal accuracy.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>Context Window</h4>
+                    <p>32K token context with intelligent chunk ordering. Most relevant chunks first,
+                    with citation metadata preserved.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== AGENT ARCHITECTURE ==================== -->
+        <section id="agent-architecture">
+            <h2>Multi-Agent Architecture (LangGraph)</h2>
+            <p class="description">
+                Inspired by Harvey AI's multi-model orchestration, Juris-AI uses specialized agents for different
+                legal tasks. LangGraph provides stateful workflows with conditional routing and human-in-the-loop checkpoints.
+            </p>
+            <div class="mermaid">
+stateDiagram-v2
+    [*] --> QueryRouter
+
+    QueryRouter --> ResearchAgent: Research Query
+    QueryRouter --> DraftingAgent: Drafting Request
+    QueryRouter --> ReviewAgent: Document Review
+    QueryRouter --> ComplianceAgent: Compliance Check
+
+    state ResearchAgent {
+        [*] --> ParseQuery
+        ParseQuery --> RetrieveContext
+        RetrieveContext --> AnalyzePrecedents
+        AnalyzePrecedents --> SynthesizeFindings
+        SynthesizeFindings --> CitationValidation
+        CitationValidation --> [*]
+    }
+
+    state DraftingAgent {
+        [*] --> UnderstandIntent
+        UnderstandIntent --> GatherContext
+        GatherContext --> GenerateDraft
+        GenerateDraft --> InlineCitations
+        InlineCitations --> StyleCheck
+        StyleCheck --> [*]
+    }
+
+    state ReviewAgent {
+        [*] --> DocumentParsing
+        DocumentParsing --> ClauseExtraction
+        ClauseExtraction --> RiskAnalysis
+        RiskAnalysis --> SuggestEdits
+        SuggestEdits --> [*]
+    }
+
+    state ComplianceAgent {
+        [*] --> FlagDetection
+        FlagDetection --> RegulatoryCheck
+        RegulatoryCheck --> ThresholdEval
+        ThresholdEval --> HumanEscalation: Above Threshold
+        ThresholdEval --> AutoApprove: Below Threshold
+        HumanEscalation --> [*]
+        AutoApprove --> [*]
+    }
+
+    ResearchAgent --> QualityGate
+    DraftingAgent --> QualityGate
+    ReviewAgent --> QualityGate
+    ComplianceAgent --> QualityGate
+
+    QualityGate --> HumanReview: Needs Review
+    QualityGate --> FinalOutput: Approved
+    HumanReview --> FinalOutput: Approved
+    HumanReview --> QueryRouter: Revision Needed
+
+    FinalOutput --> [*]
+            </div>
+
+            <div class="mermaid">
+flowchart TB
+    subgraph AgentOrchestration["Agent Orchestration - LangGraph"]
+        subgraph SupervisorNode["Supervisor Agent"]
+            TaskDecomposer["Task Decomposer"]
+            AgentSelector["Agent Selector"]
+            ResultAggregator["Result Aggregator"]
+        end
+
+        subgraph WorkerAgents["Specialized Worker Agents"]
+            RA["Research Agent\nCase Law Analysis"]
+            DA["Drafting Agent\nDocument Generation"]
+            CA["Citation Agent\nReference Validation"]
+            VA["Compliance Agent\nRegulatory Checks"]
+            SA["Summary Agent\nDocument Summarization"]
+        end
+
+        subgraph SharedState["Shared State - Redis"]
+            ConversationMem["Conversation Memory"]
+            TaskState["Task State"]
+            IntermediateResults["Intermediate Results"]
+        end
+
+        subgraph Tools["Agent Tools"]
+            RAGTool["RAG Retrieval Tool"]
+            CitationTool["Citation Lookup Tool"]
+            WebSearchTool["Web Search Tool"]
+            DocumentTool["Document Analysis Tool"]
+            EmailTool["Email Composition Tool"]
+        end
+    end
+
+    TaskDecomposer --> AgentSelector
+    AgentSelector --> RA
+    AgentSelector --> DA
+    AgentSelector --> CA
+    AgentSelector --> VA
+    AgentSelector --> SA
+
+    RA --> SharedState
+    DA --> SharedState
+    CA --> SharedState
+    VA --> SharedState
+    SA --> SharedState
+
+    RA --> Tools
+    DA --> Tools
+    CA --> Tools
+    VA --> Tools
+    SA --> Tools
+
+    SharedState --> ResultAggregator
+    ResultAggregator --> FinalResponse["Final Response"]
+            </div>
+        </section>
+
+        <!-- ==================== CITATION PROTOCOL ==================== -->
+        <section id="citation-protocol">
+            <h2>Zero-Trust Citation Protocol</h2>
+            <p class="description">
+                Every citation generated by Juris-AI must be validated against the internal citation database.
+                If it can't cite it, it won't write it. This eliminates hallucinated case references.
+            </p>
+            <div class="mermaid">
+flowchart TB
+    subgraph Generation["Citation Generation"]
+        LLMOutput["LLM Output\nWith Inline Citations"]
+        CitationExtractor["Citation Extractor\nRegex + NER"]
+        ExtractedCitations["Extracted Citations\nCase Name, Year, Court"]
+    end
+
+    subgraph ValidationPipeline["Validation Pipeline"]
+        subgraph InternalCheck["Internal Database Check"]
+            CitationDB["Citation Database\nPostgreSQL + Vectors"]
+            FuzzyMatch["Fuzzy Matcher\nLevenshtein + Semantic"]
+            ExactMatch["Exact Match\nCase Number Lookup"]
+        end
+
+        subgraph ExternalVerify["External Verification"]
+            WebSearch["Web Search\nDuckDuckGo/Bing"]
+            LegalDB["Legal Databases\nWestlaw API"]
+            CourtRecords["Court Records\nPACER Integration"]
+        end
+
+        CrossValidator["Cross-Validator\nSource Triangulation"]
+    end
+
+    subgraph Decision["Decision Engine"]
+        ConfidenceScore["Confidence Score\n0.0 - 1.0"]
+        Threshold["Threshold Check\n>= 0.85 Required"]
+
+        ValidCitation["Valid Citation\nInclude in Output"]
+        FlaggedCitation["Flagged Citation\nHuman Review"]
+        RejectedCitation["Rejected Citation\nRemove from Output"]
+    end
+
+    subgraph Output["Final Output"]
+        CleanOutput["Clean Output\nOnly Verified Citations"]
+        CitationReport["Citation Report\nValidation Details"]
+        SourceLinks["Source Links\nInteractive References"]
+    end
+
+    LLMOutput --> CitationExtractor
+    CitationExtractor --> ExtractedCitations
+
+    ExtractedCitations --> CitationDB
+    ExtractedCitations --> WebSearch
+
+    CitationDB --> FuzzyMatch
+    CitationDB --> ExactMatch
+    FuzzyMatch --> CrossValidator
+    ExactMatch --> CrossValidator
+
+    WebSearch --> LegalDB
+    LegalDB --> CourtRecords
+    CourtRecords --> CrossValidator
+
+    CrossValidator --> ConfidenceScore
+    ConfidenceScore --> Threshold
+
+    Threshold -->|">= 0.95"| ValidCitation
+    Threshold -->|"0.85 - 0.95"| FlaggedCitation
+    Threshold -->|"< 0.85"| RejectedCitation
+
+    ValidCitation --> CleanOutput
+    FlaggedCitation --> CleanOutput
+    RejectedCitation -.->|Removed| CleanOutput
+
+    CleanOutput --> CitationReport
+    CleanOutput --> SourceLinks
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Confidence Level</th>
+                        <th>Score Range</th>
+                        <th>Action</th>
+                        <th>UI Indicator</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="status-verified">Verified</span></td>
+                        <td>>= 0.95</td>
+                        <td>Include with green badge</td>
+                        <td>✓ Verified</td>
+                    </tr>
+                    <tr>
+                        <td><span class="status-warning">High Confidence</span></td>
+                        <td>0.85 - 0.95</td>
+                        <td>Include with review flag</td>
+                        <td>! Review Suggested</td>
+                    </tr>
+                    <tr>
+                        <td><span class="status-danger">Low Confidence</span></td>
+                        <td>< 0.85</td>
+                        <td>Remove from output</td>
+                        <td>✕ Removed</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- ==================== EMAIL WORKFLOW ==================== -->
+        <section id="email-workflow">
+            <h2>Email Processing Workflow</h2>
+            <p class="description">
+                Automated email intake and response generation. Each conversation is tracked via thread ID for
+                context continuity. Compliance flags trigger human review.
+            </p>
+            <div class="mermaid">
+sequenceDiagram
+    participant Email as Email Inbox
+    participant Parser as Email Parser
+    participant ThreadDB as Thread Database
+    participant Router as Query Router
+    participant RAG as RAG Pipeline
+    participant Agent as Drafting Agent
+    participant Validator as Validator
+    participant Arbiter as Human Arbiter
+    participant Outbox as Email Outbox
+
+    Email->>Parser: New Email (EML/MSG)
+    Parser->>Parser: Extract Body, Attachments, Metadata
+    Parser->>ThreadDB: Check Thread ID
+
+    alt Existing Thread
+        ThreadDB-->>Parser: Load Conversation Context
+    else New Thread
+        ThreadDB-->>Parser: Create New Thread
+    end
+
+    Parser->>Router: Classify Intent
+    Router->>RAG: Retrieve Relevant Context
+    RAG-->>Router: Context Chunks + Citations
+
+    Router->>Agent: Generate Draft Response
+    Agent->>Agent: Compose Email (JSON/EML Format)
+    Agent-->>Validator: Draft + Citations
+
+    Validator->>Validator: Citation Validation
+    Validator->>Validator: Compliance Check
+
+    alt Compliance Flag or High Value
+        Validator->>Arbiter: Human Review Required
+        Arbiter->>Arbiter: Review & Approve/Edit
+        Arbiter-->>Outbox: Approved Response
+    else Auto-Approve
+        Validator-->>Outbox: Send Response
+    end
+
+    Outbox->>Email: Send Reply
+    Outbox->>ThreadDB: Update Thread History
+    ThreadDB->>ThreadDB: Store for Feedback Loop
+            </div>
+        </section>
+
+        <!-- ==================== AWS DEPLOYMENT ==================== -->
+        <section id="aws-deployment">
+            <h2>AWS Deployment Architecture</h2>
+            <p class="description">
+                Production-grade AWS deployment with auto-scaling, multi-AZ redundancy, and cost optimization.
+                API layer runs on Lambda for cost efficiency, while GPU workloads use ECS Fargate.
+            </p>
+            <div class="mermaid">
+flowchart TB
+    subgraph Internet["Internet"]
+        Users["Users / Clients"]
+        EmailServers["Email Servers\nSMTP/IMAP"]
+    end
+
+    subgraph Edge["AWS Edge"]
+        CloudFront["CloudFront CDN"]
+        WAF["AWS WAF\nDDoS Protection"]
+        Route53["Route 53\nDNS + Health Checks"]
+    end
+
+    subgraph VPC["VPC - Multi-AZ"]
+        subgraph PublicSubnet["Public Subnets"]
+            ALB["Application Load Balancer"]
+            NAT["NAT Gateway"]
+            Bastion["Bastion Host"]
+        end
+
+        subgraph PrivateSubnet["Private Subnets"]
+            subgraph APILayer["API Layer"]
+                Lambda["Lambda Functions\nFastAPI + Mangum"]
+                APIGW["API Gateway\nREST + WebSocket"]
+            end
+
+            subgraph ComputeLayer["Compute Layer"]
+                ECSCluster["ECS Cluster"]
+
+                subgraph Services["ECS Services"]
+                    AgentService["Agent Service\nLangGraph Workers"]
+                    RAGService["RAG Service\nRetrieval + Rerank"]
+                    EmbedService["Embedding Service\nGPU Instances"]
+                end
+
+                Fargate["Fargate Spot\nCost Optimization"]
+            end
+
+            subgraph MLLayer["ML Inference Layer"]
+                SageMaker["SageMaker Endpoints\nLlama 3.1 70B"]
+                Bedrock["Amazon Bedrock\nClaude API"]
+            end
+
+            subgraph DataLayer["Data Layer"]
+                RDS["RDS PostgreSQL\nMulti-AZ"]
+                ElastiCache["ElastiCache Redis\nCluster Mode"]
+                OpenSearch["OpenSearch\nFull-Text Index"]
+            end
+        end
+
+        subgraph Storage["Storage"]
+            S3Docs["S3 Documents\nIntelligent Tiering"]
+            S3Models["S3 Models\nModel Artifacts"]
+            EFS["EFS\nShared File System"]
+        end
+    end
+
+    subgraph External["External Services"]
+        Pinecone["Pinecone Serverless\nVector Database"]
+        Cohere["Cohere API\nReranking"]
+        Anthropic["Anthropic API\nClaude Opus"]
+    end
+
+    subgraph Orchestration["Orchestration"]
+        MWAA["MWAA\nManaged Airflow"]
+        StepFunctions["Step Functions\nWorkflow Orchestration"]
+        EventBridge["EventBridge\nEvent-Driven"]
+    end
+
+    subgraph Monitoring["Monitoring"]
+        CloudWatch["CloudWatch\nLogs + Metrics"]
+        XRay["X-Ray\nDistributed Tracing"]
+        Grafana["Managed Grafana"]
+    end
+
+    Users --> CloudFront
+    EmailServers --> SES["SES Email"]
+    CloudFront --> WAF
+    WAF --> ALB
+    Route53 --> CloudFront
+
+    ALB --> APIGW
+    APIGW --> Lambda
+    Lambda --> ECSCluster
+
+    ECSCluster --> RDS
+    ECSCluster --> ElastiCache
+    ECSCluster --> OpenSearch
+    ECSCluster --> S3Docs
+
+    ECSCluster --> Pinecone
+    ECSCluster --> Cohere
+    ECSCluster --> SageMaker
+    ECSCluster --> Bedrock
+
+    MWAA --> S3Docs
+    MWAA --> ECSCluster
+
+    ECSCluster --> CloudWatch
+    Lambda --> CloudWatch
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Component</th>
+                        <th>Service</th>
+                        <th>Scaling Strategy</th>
+                        <th>Est. Monthly Cost</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>API Layer</td>
+                        <td>Lambda + API Gateway</td>
+                        <td>Automatic (1M requests)</td>
+                        <td>$20-50</td>
+                    </tr>
+                    <tr>
+                        <td>Agent Workers</td>
+                        <td>ECS Fargate Spot</td>
+                        <td>Target Tracking (CPU 70%)</td>
+                        <td>$100-300</td>
+                    </tr>
+                    <tr>
+                        <td>Vector DB</td>
+                        <td>Pinecone Serverless</td>
+                        <td>Automatic</td>
+                        <td>$70+</td>
+                    </tr>
+                    <tr>
+                        <td>LLM Inference</td>
+                        <td>SageMaker + Bedrock</td>
+                        <td>Endpoint Auto-scaling</td>
+                        <td>$500-2000</td>
+                    </tr>
+                    <tr>
+                        <td>Database</td>
+                        <td>RDS PostgreSQL</td>
+                        <td>Read Replicas</td>
+                        <td>$100-200</td>
+                    </tr>
+                    <tr>
+                        <td>Cache</td>
+                        <td>ElastiCache Redis</td>
+                        <td>Cluster Mode</td>
+                        <td>$50-100</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- ==================== SECURITY LAYER ==================== -->
+        <section id="security">
+            <h2>Security & Compliance Architecture</h2>
+            <p class="description">
+                Enterprise-grade security with SOC 2 Type II readiness. Data encryption at rest and in transit,
+                role-based access control, and comprehensive audit logging.
+            </p>
+            <div class="mermaid">
+flowchart TB
+    subgraph Perimeter["Perimeter Security"]
+        WAF["AWS WAF\nOWASP Rules"]
+        Shield["AWS Shield\nDDoS Protection"]
+        CloudFront["CloudFront\nTLS 1.3"]
+    end
+
+    subgraph Identity["Identity & Access"]
+        Cognito["Amazon Cognito\nUser Pool"]
+        IAM["IAM Roles\nLeast Privilege"]
+
+        subgraph AuthFlow["Authentication Flow"]
+            OAuth["OAuth 2.0 / OIDC"]
+            MFA["MFA Required"]
+            JWT["JWT Tokens\nShort-lived"]
+        end
+
+        RBAC["RBAC\nRole-Based Access"]
+    end
+
+    subgraph DataSecurity["Data Security"]
+        subgraph Encryption["Encryption"]
+            KMS["AWS KMS\nCustomer Managed Keys"]
+            TLS["TLS 1.3\nIn Transit"]
+            AES256["AES-256\nAt Rest"]
+        end
+
+        subgraph DataClassification["Data Classification"]
+            PII["PII Detection\nAmazon Macie"]
+            Sensitive["Sensitive Data\nAuto-tagging"]
+            Redaction["Auto-Redaction\nLogs & Exports"]
+        end
+    end
+
+    subgraph NetworkSecurity["Network Security"]
+        VPC["VPC Isolation"]
+        PrivateLink["PrivateLink\nService Endpoints"]
+        SecurityGroups["Security Groups\nLeast Privilege"]
+        NACL["NACLs\nSubnet Level"]
+    end
+
+    subgraph Compliance["Compliance & Audit"]
+        CloudTrail["CloudTrail\nAPI Logging"]
+        Config["AWS Config\nCompliance Rules"]
+        SecurityHub["Security Hub\nCSPM"]
+        GuardDuty["GuardDuty\nThreat Detection"]
+
+        AuditLog["Audit Log\nImmutable S3"]
+    end
+
+    subgraph AppSecurity["Application Security"]
+        SecretsManager["Secrets Manager\nRotation"]
+        InputValidation["Input Validation\nPydantic Strict"]
+        RateLimiting["Rate Limiting\nPer User/API Key"]
+        CORS["CORS Policy\nWhitelist Origins"]
+    end
+
+    Perimeter --> Identity
+    Identity --> DataSecurity
+    DataSecurity --> NetworkSecurity
+    NetworkSecurity --> Compliance
+    Compliance --> AppSecurity
+            </div>
+        </section>
+
+        <!-- ==================== DATABASE SCHEMA ==================== -->
+        <section id="database">
+            <h2>Database Schema (PostgreSQL)</h2>
+            <p class="description">
+                Core database schema for users, documents, conversations, and citations.
+                Uses PostgreSQL with pgvector extension for hybrid queries.
+            </p>
+            <div class="mermaid">
+erDiagram
+    USERS ||--o{ ORGANIZATIONS : belongs_to
+    USERS ||--o{ CONVERSATIONS : initiates
+    USERS ||--o{ API_KEYS : owns
+
+    ORGANIZATIONS ||--o{ DOCUMENTS : owns
+    ORGANIZATIONS ||--o{ CITATION_BANKS : maintains
+
+    CONVERSATIONS ||--o{ MESSAGES : contains
+    CONVERSATIONS ||--o{ THREAD_CONTEXT : has
+
+    MESSAGES ||--o{ CITATIONS_USED : references
+    MESSAGES ||--o{ FEEDBACK : receives
+
+    DOCUMENTS ||--o{ CHUNKS : split_into
+    DOCUMENTS ||--o{ DOCUMENT_METADATA : has
+
+    CHUNKS ||--o{ EMBEDDINGS : has
+
+    CITATION_BANKS ||--o{ CITATIONS : contains
+    CITATIONS ||--o{ CITATIONS_USED : referenced_in
+
+    USERS {
+        uuid id PK
+        string email UK
+        string password_hash
+        string full_name
+        enum role
+        uuid organization_id FK
+        timestamp created_at
+        timestamp last_login
+        jsonb preferences
+    }
+
+    ORGANIZATIONS {
+        uuid id PK
+        string name
+        string domain
+        enum plan
+        jsonb settings
+        int monthly_quota
+        timestamp created_at
+    }
+
+    CONVERSATIONS {
+        uuid id PK
+        uuid user_id FK
+        string thread_id UK
+        string subject
+        enum status
+        enum source
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    MESSAGES {
+        uuid id PK
+        uuid conversation_id FK
+        enum role
+        text content
+        jsonb metadata
+        float confidence_score
+        boolean human_reviewed
+        timestamp created_at
+    }
+
+    DOCUMENTS {
+        uuid id PK
+        uuid organization_id FK
+        string filename
+        string s3_key
+        enum doc_type
+        enum status
+        int chunk_count
+        timestamp uploaded_at
+        timestamp indexed_at
+    }
+
+    CHUNKS {
+        uuid id PK
+        uuid document_id FK
+        int chunk_index
+        text content
+        int token_count
+        jsonb metadata
+        vector embedding
+    }
+
+    CITATIONS {
+        uuid id PK
+        uuid citation_bank_id FK
+        string case_name
+        string citation_string
+        int year
+        string court
+        string jurisdiction
+        text summary
+        string source_url
+        boolean verified
+        timestamp verified_at
+    }
+
+    CITATIONS_USED {
+        uuid id PK
+        uuid message_id FK
+        uuid citation_id FK
+        float confidence_score
+        enum validation_status
+        timestamp validated_at
+    }
+
+    FEEDBACK {
+        uuid id PK
+        uuid message_id FK
+        uuid user_id FK
+        enum rating
+        text comment
+        jsonb corrections
+        timestamp created_at
+    }
+            </div>
+        </section>
+
+        <!-- ==================== API ARCHITECTURE ==================== -->
+        <section id="api">
+            <h2>API Architecture (FastAPI)</h2>
+            <p class="description">
+                RESTful API with WebSocket support for streaming responses. Built with FastAPI for
+                automatic OpenAPI documentation, Pydantic validation, and async support.
+            </p>
+            <div class="mermaid">
+flowchart TB
+    subgraph FastAPIApp["FastAPI Application"]
+        subgraph Middleware["Middleware Stack"]
+            CORSMiddleware["CORS Middleware"]
+            AuthMiddleware["Auth Middleware\nJWT Validation"]
+            RateLimitMiddleware["Rate Limit Middleware"]
+            LoggingMiddleware["Request Logging"]
+            TracingMiddleware["OpenTelemetry Tracing"]
+        end
+
+        subgraph Routers["API Routers"]
+            AuthRouter["/api/v1/auth\nLogin, Register, Token"]
+            ChatRouter["/api/v1/chat\nConversations, Messages"]
+            DocumentRouter["/api/v1/documents\nUpload, Index, Search"]
+            CitationRouter["/api/v1/citations\nLookup, Validate"]
+            AdminRouter["/api/v1/admin\nUsers, Orgs, Settings"]
+            WebhookRouter["/api/v1/webhooks\nEmail, Integrations"]
+        end
+
+        subgraph WebSocket["WebSocket Endpoints"]
+            StreamingWS["/ws/chat/conversation_id\nStreaming Responses"]
+            StatusWS["/ws/status\nJob Progress"]
+        end
+
+        subgraph Dependencies["Dependency Injection"]
+            DBSession["DB Session\nAsyncPG Pool"]
+            CurrentUser["Current User\nFrom JWT"]
+            RateLimiter["Rate Limiter\nRedis Backend"]
+            CacheClient["Cache Client\nRedis"]
+        end
+    end
+
+    subgraph Pydantic["Pydantic Models"]
+        RequestModels["Request Models\nStrict Validation"]
+        ResponseModels["Response Models\nSerialization"]
+        ConfigModels["Config Models\nSettings Management"]
+    end
+
+    subgraph Services["Service Layer"]
+        ChatService["Chat Service"]
+        RAGService["RAG Service"]
+        DocumentService["Document Service"]
+        CitationService["Citation Service"]
+        EmailService["Email Service"]
+    end
+
+    Middleware --> Routers
+    Routers --> Dependencies
+    Dependencies --> Services
+    Pydantic --> Routers
+    Pydantic --> Services
+            </div>
+        </section>
+
+        <!-- ==================== MONITORING STACK ==================== -->
+        <section id="monitoring">
+            <h2>Monitoring & Observability</h2>
+            <p class="description">
+                Comprehensive observability with metrics, logging, tracing, and alerting.
+                Tracks LLM-specific metrics like token usage, latency, and hallucination rates.
+            </p>
+            <div class="mermaid">
+flowchart TB
+    subgraph DataCollection["Data Collection"]
+        subgraph Metrics["Metrics"]
+            Prometheus["Prometheus\nTime Series"]
+            StatsD["StatsD\nApplication Metrics"]
+            CloudWatchMetrics["CloudWatch Metrics\nAWS Services"]
+        end
+
+        subgraph Logs["Logs"]
+            Structlog["Structlog\nJSON Logging"]
+            CloudWatchLogs["CloudWatch Logs"]
+            S3Archive["S3 Log Archive"]
+        end
+
+        subgraph Traces["Traces"]
+            OpenTelemetry["OpenTelemetry\nInstrumentation"]
+            XRay["AWS X-Ray\nDistributed Tracing"]
+        end
+    end
+
+    subgraph LLMMetrics["LLM-Specific Metrics"]
+        TokenUsage["Token Usage\nInput/Output/Total"]
+        Latency["Response Latency\nP50, P95, P99"]
+        HallucinationRate["Hallucination Rate\nCitation Failures"]
+        RAGRecall["RAG Recall@K\nRetrieval Quality"]
+        UserSatisfaction["User Feedback\nThumbs Up/Down"]
+    end
+
+    subgraph Visualization["Visualization"]
+        Grafana["Grafana Dashboards"]
+        CloudWatchDash["CloudWatch Dashboards"]
+        CustomDash["Custom Analytics\nReact Dashboard"]
+    end
+
+    subgraph Alerting["Alerting"]
+        CloudWatchAlarms["CloudWatch Alarms"]
+        PagerDuty["PagerDuty\nOn-Call"]
+        Slack["Slack Notifications"]
+
+        subgraph AlertRules["Alert Rules"]
+            HighLatency["Latency > 5s"]
+            ErrorRate["Error Rate > 1%"]
+            HallucinationSpike["Hallucination > 5%"]
+            QuotaWarning["Quota > 80%"]
+        end
+    end
+
+    DataCollection --> Visualization
+    LLMMetrics --> Visualization
+    Visualization --> Alerting
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h4>Key Metrics</h4>
+                    <p>Request latency, token usage, cache hit rate, reranker improvement, citation validation rate</p>
+                </div>
+                <div class="feature-card">
+                    <h4>SLO Targets</h4>
+                    <p>P95 latency < 3s, Availability > 99.9%, Citation accuracy > 98%, Error rate < 0.1%</p>
+                </div>
+                <div class="feature-card">
+                    <h4>Cost Tracking</h4>
+                    <p>Per-request cost attribution, LLM token costs, storage costs, compute costs by tenant</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TECH STACK ==================== -->
+        <section id="tech-stack">
+            <h2>Complete Technology Stack</h2>
+            <p class="description">
+                Production-ready technology choices optimized for legal AI workloads.
+                Emphasis on reliability, security, and scalability.
+            </p>
+
+            <div class="tech-stack">
+                <div class="tech-item">
+                    <h4>Backend Core</h4>
+                    <ul>
+                        <li>Python 3.11+</li>
+                        <li>FastAPI 0.109+</li>
+                        <li>Pydantic v2</li>
+                        <li>SQLAlchemy 2.0</li>
+                        <li>Alembic (migrations)</li>
+                        <li>asyncpg / psycopg3</li>
+                        <li>httpx (async HTTP)</li>
+                        <li>Celery + Redis</li>
+                    </ul>
+                </div>
+
+                <div class="tech-item">
+                    <h4>AI/ML Stack</h4>
+                    <ul>
+                        <li>LangChain / LangGraph</li>
+                        <li>Anthropic SDK (Claude)</li>
+                        <li>vLLM (Llama serving)</li>
+                        <li>sentence-transformers</li>
+                        <li>Cohere SDK (rerank)</li>
+                        <li>Pinecone Client</li>
+                        <li>ONNX Runtime</li>
+                        <li>PyTorch</li>
+                    </ul>
+                </div>
+
+                <div class="tech-item">
+                    <h4>Data Layer</h4>
+                    <ul>
+                        <li>PostgreSQL 15+ (pgvector)</li>
+                        <li>Redis Cluster</li>
+                        <li>Pinecone Serverless</li>
+                        <li>Elasticsearch / OpenSearch</li>
+                        <li>AWS S3</li>
+                        <li>Apache Airflow 2.x</li>
+                    </ul>
+                </div>
+
+                <div class="tech-item">
+                    <h4>Document Processing</h4>
+                    <ul>
+                        <li>unstructured.io</li>
+                        <li>PyMuPDF (PDF)</li>
+                        <li>python-docx</li>
+                        <li>extract-msg (Outlook)</li>
+                        <li>Tesseract OCR</li>
+                        <li>AWS Textract</li>
+                    </ul>
+                </div>
+
+                <div class="tech-item">
+                    <h4>AWS Services</h4>
+                    <ul>
+                        <li>Lambda + API Gateway</li>
+                        <li>ECS Fargate</li>
+                        <li>SageMaker Endpoints</li>
+                        <li>Amazon Bedrock</li>
+                        <li>RDS PostgreSQL</li>
+                        <li>ElastiCache Redis</li>
+                        <li>S3 + CloudFront</li>
+                        <li>MWAA (Airflow)</li>
+                        <li>SES (Email)</li>
+                        <li>Cognito (Auth)</li>
+                    </ul>
+                </div>
+
+                <div class="tech-item">
+                    <h4>Security</h4>
+                    <ul>
+                        <li>AWS WAF + Shield</li>
+                        <li>AWS KMS</li>
+                        <li>Secrets Manager</li>
+                        <li>Amazon Macie</li>
+                        <li>GuardDuty</li>
+                        <li>JWT + OAuth2</li>
+                        <li>bcrypt / argon2</li>
+                    </ul>
+                </div>
+
+                <div class="tech-item">
+                    <h4>Observability</h4>
+                    <ul>
+                        <li>OpenTelemetry</li>
+                        <li>AWS X-Ray</li>
+                        <li>CloudWatch</li>
+                        <li>Prometheus</li>
+                        <li>Grafana</li>
+                        <li>Structlog</li>
+                        <li>Sentry</li>
+                    </ul>
+                </div>
+
+                <div class="tech-item">
+                    <h4>DevOps</h4>
+                    <ul>
+                        <li>Docker + Compose</li>
+                        <li>Terraform</li>
+                        <li>GitHub Actions</li>
+                        <li>AWS CDK</li>
+                        <li>Pre-commit hooks</li>
+                        <li>pytest + coverage</li>
+                        <li>Ruff / Black</li>
+                        <li>mypy</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mermaid">
+flowchart LR
+    subgraph DevWorkflow["Development Workflow"]
+        Code["Code\nPython + FastAPI"] --> Lint["Lint\nRuff + Black"]
+        Lint --> Type["Type Check\nmypy"]
+        Type --> Test["Test\npytest"]
+        Test --> Build["Build\nDocker"]
+        Build --> Push["Push\nECR"]
+        Push --> Deploy["Deploy\nTerraform/CDK"]
+    end
+            </div>
+        </section>
+
+        <!-- ==================== PROJECT STRUCTURE ==================== -->
+        <section id="project-structure">
+            <h2>Project Folder Structure</h2>
+            <p class="description">
+                Recommended monorepo structure following Python best practices and clean architecture principles.
+            </p>
+            <pre>
+juris-ai/
+├── src/
+│   └── juris_ai/
+│       ├── api/                    # FastAPI application
+│       │   ├── __init__.py
+│       │   ├── main.py             # FastAPI app entry
+│       │   ├── dependencies.py     # DI container
+│       │   ├── routers/            # API endpoints
+│       │   │   ├── auth.py
+│       │   │   ├── chat.py
+│       │   │   ├── documents.py
+│       │   │   ├── citations.py
+│       │   │   └── admin.py
+│       │   ├── middleware/
+│       │   │   ├── auth.py
+│       │   │   ├── rate_limit.py
+│       │   │   └── logging.py
+│       │   └── websocket/
+│       │       └── streaming.py
+│       │
+│       ├── agents/                 # LangGraph agents
+│       │   ├── __init__.py
+│       │   ├── supervisor.py       # Supervisor agent
+│       │   ├── research_agent.py
+│       │   ├── drafting_agent.py
+│       │   ├── citation_agent.py
+│       │   ├── compliance_agent.py
+│       │   └── tools/              # Agent tools
+│       │       ├── rag_tool.py
+│       │       ├── citation_tool.py
+│       │       └── web_search_tool.py
+│       │
+│       ├── rag/                    # RAG pipeline
+│       │   ├── __init__.py
+│       │   ├── pipeline.py         # Main RAG orchestrator
+│       │   ├── retriever.py        # Hybrid retrieval
+│       │   ├── reranker.py         # Cohere reranking
+│       │   ├── embeddings.py       # Embedding generation
+│       │   └── context_builder.py  # Context assembly
+│       │
+│       ├── llm/                    # LLM integrations
+│       │   ├── __init__.py
+│       │   ├── router.py           # Model routing
+│       │   ├── claude_client.py    # Anthropic SDK
+│       │   ├── llama_client.py     # vLLM/SageMaker
+│       │   └── prompts/            # Prompt templates
+│       │       ├── research.py
+│       │       ├── drafting.py
+│       │       └── system.py
+│       │
+│       ├── citations/              # Citation validation
+│       │   ├── __init__.py
+│       │   ├── extractor.py        # Extract from text
+│       │   ├── validator.py        # Zero-trust validation
+│       │   ├── database.py         # Citation DB ops
+│       │   └── sources/            # External sources
+│       │       ├── westlaw.py
+│       │       └── court_records.py
+│       │
+│       ├── documents/              # Document processing
+│       │   ├── __init__.py
+│       │   ├── parser.py           # Universal parser
+│       │   ├── chunker.py          # Smart chunking
+│       │   ├── ocr.py              # OCR processing
+│       │   └── parsers/
+│       │       ├── pdf.py
+│       │       ├── docx.py
+│       │       ├── email.py        # EML/MSG
+│       │       └── excel.py
+│       │
+│       ├── email/                  # Email handling
+│       │   ├── __init__.py
+│       │   ├── processor.py        # Email processor
+│       │   ├── composer.py         # Response composer
+│       │   └── thread_manager.py   # Thread tracking
+│       │
+│       ├── core/                   # Core utilities
+│       │   ├── __init__.py
+│       │   ├── config.py           # Settings (Pydantic)
+│       │   ├── security.py         # Auth utilities
+│       │   ├── exceptions.py       # Custom exceptions
+│       │   └── logging.py          # Structured logging
+│       │
+│       ├── db/                     # Database layer
+│       │   ├── __init__.py
+│       │   ├── session.py          # Async session
+│       │   ├── models/             # SQLAlchemy models
+│       │   │   ├── user.py
+│       │   │   ├── document.py
+│       │   │   ├── conversation.py
+│       │   │   └── citation.py
+│       │   └── repositories/       # Data access
+│       │       ├── user_repo.py
+│       │       └── document_repo.py
+│       │
+│       └── schemas/                # Pydantic schemas
+│           ├── __init__.py
+│           ├── auth.py
+│           ├── chat.py
+│           ├── document.py
+│           └── citation.py
+│
+├── airflow/                        # Airflow DAGs
+│   ├── dags/
+│   │   ├── document_ingestion.py
+│   │   ├── citation_update.py
+│   │   └── email_processing.py
+│   └── plugins/
+│
+├── infrastructure/                 # IaC
+│   ├── terraform/
+│   │   ├── main.tf
+│   │   ├── variables.tf
+│   │   ├── modules/
+│   │   │   ├── vpc/
+│   │   │   ├── ecs/
+│   │   │   ├── rds/
+│   │   │   └── lambda/
+│   │   └── environments/
+│   │       ├── dev.tfvars
+│   │       ├── staging.tfvars
+│   │       └── prod.tfvars
+│   └── docker/
+│       ├── Dockerfile.api
+│       ├── Dockerfile.worker
+│       └── docker-compose.yml
+│
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   └── e2e/
+│
+├── scripts/
+│   ├── setup_dev.sh
+│   ├── run_migrations.py
+│   └── seed_citations.py
+│
+├── docs/
+│   └── api/
+│
+├── .env.example
+├── .gitignore
+├── pyproject.toml                  # Python project config
+├── alembic.ini                     # DB migrations
+├── Makefile                        # Dev commands
+└── README.md
+            </pre>
+        </section>
+
+        <footer>
+            <p><strong>Juris-AI</strong> | Enterprise Legal AI Platform</p>
+            <p style="font-size: 0.9rem; margin-top: 0.5rem;">
+                Built with FastAPI, LangGraph, Pinecone, Claude, and AWS
+            </p>
+            <p style="font-size: 0.8rem; margin-top: 1rem;">
+                Architecture designed for SOC 2 compliance, zero-hallucination legal research, and enterprise scalability.
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'neutral',
+            themeVariables: {
+                primaryColor: '#e0f2fe',
+                primaryTextColor: '#1e3a5f',
+                primaryBorderColor: '#0891b2',
+                lineColor: '#64748b',
+                secondaryColor: '#f0fdf4',
+                tertiaryColor: '#fef3c7',
+                background: '#ffffff',
+                mainBkg: '#f8fafc',
+                nodeBorder: '#cbd5e1',
+                clusterBkg: '#f1f5f9',
+                clusterBorder: '#e2e8f0',
+                titleColor: '#1e3a5f',
+                edgeLabelBackground: '#ffffff',
+                fontFamily: 'Inter, sans-serif'
+            },
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis',
+                padding: 20
+            },
+            sequence: {
+                useMaxWidth: true,
+                wrap: true,
+                actorMargin: 80
+            },
+            er: {
+                useMaxWidth: true
+            }
+        });
+
+        // Smooth scrolling for navigation
+        document.querySelectorAll('nav a').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+    </script>
+</body>
+</html>

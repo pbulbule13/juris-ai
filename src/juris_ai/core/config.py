@@ -1,14 +1,35 @@
 """
 Application configuration using Pydantic Settings.
 
-Environment variables are loaded from .env file or system environment.
+Local-first by default: the app runs with NO API keys and makes NO network
+calls during analysis. Cloud/research keys are optional and only used by the
+(not-yet-built) opt-in, redacted-cloud path.
+
+Environment variables are loaded from `.env` (git-ignored) or the environment.
 """
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, PostgresDsn, RedisDsn, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Shipped placeholder — the app refuses to start outside development with this value.
+_DEFAULT_SECRET = "change-me-in-production"
+
+
+def _default_vault_dir() -> Path:
+    """A non-cloud-synced local directory for the matter vault.
+
+    Prefers %LOCALAPPDATA% on Windows (never OneDrive-synced), falling back to
+    ~/.juris_ai elsewhere.
+    """
+    import os
+
+    base = os.environ.get("LOCALAPPDATA")
+    root = Path(base) if base else Path.home()
+    return root / "juris_ai" / "vault"
 
 
 class Settings(BaseSettings):
@@ -28,109 +49,79 @@ class Settings(BaseSettings):
     debug: bool = False
     log_level: str = "INFO"
 
-    # API Server
-    api_host: str = "0.0.0.0"
+    # API Server — bind loopback only. This is a private, single-user local app;
+    # nothing should be reachable from the LAN. (Security review C4.)
+    api_host: str = "127.0.0.1"
     api_port: int = 8000
     api_prefix: str = "/api/v1"
-    cors_origins: list[str] = ["http://localhost:3000"]
+    # CORS: the app is same-origin server-rendered; only the app's own origin.
+    cors_origins: list[str] = ["http://127.0.0.1:8000", "http://localhost:8000"]
 
     # Security
-    secret_key: SecretStr = Field(default=SecretStr("change-me-in-production"))
+    secret_key: SecretStr = Field(default=SecretStr(_DEFAULT_SECRET))
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
-    refresh_token_expire_days: int = 7
 
-    # Database
-    database_url: PostgresDsn = Field(
-        default="postgresql+asyncpg://postgres:postgres@localhost:5432/juris_ai"
-    )
-    database_pool_size: int = 20
-    database_max_overflow: int = 10
+    # Local LLM (Ollama) — the default engine. No key required.
+    ollama_base_url: str = "http://localhost:11434"
+    local_llm_model: str = "qwen2.5:7b"
+    local_llm_temperature: float = 0.1
+    local_llm_num_ctx: int = 8192
+    local_llm_keep_alive: str = "30m"
 
-    # Redis
-    redis_url: RedisDsn = Field(default="redis://localhost:6379/0")
-    redis_cache_ttl: int = 3600  # 1 hour
+    # Matter vault (encrypted local storage)
+    vault_dir: Path = Field(default_factory=_default_vault_dir)
 
-    # Pinecone
-    pinecone_api_key: SecretStr = Field(default=SecretStr(""))
-    pinecone_environment: str = "us-east-1"
-    pinecone_index_name: str = "juris-ai-legal"
+    # Optional redacted-cloud provider (Euri). Disabled by default; no PII may
+    # leave the machine until the (future) redaction pipeline + approval exist.
+    cloud_llm_enabled: bool = False
+    euri_api_key: SecretStr | None = None
+    euri_base_url: str | None = None
 
-    # Cohere (Reranking)
-    cohere_api_key: SecretStr = Field(default=SecretStr(""))
-    cohere_rerank_model: str = "rerank-english-v3.0"
-
-    # Anthropic (Claude)
-    anthropic_api_key: SecretStr = Field(default=SecretStr(""))
-    anthropic_model: str = "claude-3-opus-20240229"
-    anthropic_max_tokens: int = 4096
-
-    # OpenAI (Embeddings fallback)
-    openai_api_key: SecretStr = Field(default=SecretStr(""))
-
-    # LLM Settings
-    llm_temperature: float = 0.1
-    llm_max_context_tokens: int = 32000
-    llm_streaming: bool = True
-
-    # RAG Settings
-    rag_chunk_size: int = 1000
-    rag_chunk_overlap: int = 200
-    rag_top_k: int = 10
-    rag_rerank_top_k: int = 5
-    rag_hybrid_alpha: float = 0.7  # Weight for dense search (1-alpha for sparse)
-
-    # Citation Validation
-    citation_confidence_threshold: float = 0.85
-    citation_auto_reject_threshold: float = 0.5
-
-    # AWS Settings
-    aws_region: str = "us-east-1"
-    aws_access_key_id: SecretStr | None = None
-    aws_secret_access_key: SecretStr | None = None
-    s3_bucket_documents: str = "juris-ai-documents"
-    s3_bucket_processed: str = "juris-ai-processed"
-
-    # Elasticsearch
-    elasticsearch_url: str = "http://localhost:9200"
-    elasticsearch_index: str = "juris-ai-documents"
-
-    # Celery
-    celery_broker_url: str = "redis://localhost:6379/1"
-    celery_result_backend: str = "redis://localhost:6379/2"
-
-    # Rate Limiting
-    rate_limit_requests: int = 100
-    rate_limit_window: int = 60  # seconds
-
-    # Human-in-the-Loop Thresholds
-    compliance_review_keywords: list[str] = Field(
-        default=["compliance", "regulatory", "GDPR", "HIPAA", "SEC"]
-    )
-    high_value_threshold: float = 100000.0  # Dollar amount for human review
+    # Optional legal-research APIs (no user PII is ever sent to these).
+    courtlistener_api_token: SecretStr | None = None
+    tavily_api_key: SecretStr | None = None
 
     @field_validator("cors_origins", mode="before")
     @classmethod
-    def parse_cors_origins(cls, v: str | list[str]) -> list[str]:
-        """Parse CORS origins from comma-separated string or list."""
+    def parse_cors_origins(cls, v: str | list[str]) -> str | list[str]:
+        """Parse CORS origins from a comma-separated string or list."""
         if isinstance(v, str):
-            return [origin.strip() for origin in v.split(",")]
+            return [origin.strip() for origin in v.split(",") if origin.strip()]
         return v
+
+    @model_validator(mode="after")
+    def _enforce_secure_defaults(self) -> "Settings":
+        """Refuse to run with the shipped placeholder secret outside development."""
+        if (
+            self.environment != "development"
+            and self.secret_key.get_secret_value() == _DEFAULT_SECRET
+        ):
+            raise ValueError(
+                "secret_key is still the shipped default. Set SECRET_KEY to a "
+                f"unique value before running in {self.environment!r}."
+            )
+        return self
 
     @property
     def is_production(self) -> bool:
-        """Check if running in production environment."""
+        """Check if running in a production environment."""
         return self.environment == "production"
 
     @property
-    def database_url_sync(self) -> str:
-        """Get synchronous database URL for Alembic migrations."""
-        return str(self.database_url).replace("+asyncpg", "")
+    def local_only(self) -> bool:
+        """True when nothing can leave the machine.
+
+        Gated on the explicit enable flag, not merely whether a key is stored —
+        a disabled key cannot send anything. This is the default posture and is
+        surfaced in the UI. (In this v1 there is no cloud code path at all.)
+        """
+        return not self.cloud_llm_enabled
 
 
 @lru_cache
 def get_settings() -> Settings:
-    """Get cached settings instance."""
+    """Get a cached settings instance."""
     return Settings()
 
 

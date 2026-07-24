@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}{{ matter.title }} — Juris-AI{% endblock %}
+{% block content %}
+
+<p><a href="/">← All matters</a></p>
+<h2 style="margin:.2rem 0">{{ matter.title }}</h2>
+<p class="muted">
+  {% if matter.jurisdiction_state %}Jurisdiction: {{ matter.jurisdiction_state }} ·{% endif %}
+  {% if matter.opposing_party %}Sender: {{ matter.opposing_party }} ·{% endif %}
+  Created {{ matter.created_at }}
+</p>
+
+{% if error %}
+  <div class="alert warn"><h3>Analysis could not run</h3><p class="muted">{{ error }}</p></div>
+{% endif %}
+
+{% set a = matter.analysis %}
+{% if a %}
+
+  {% if a.referral_triggers %}
+  <div class="alert danger">
+    <h3>⚠️ When to talk to a lawyer</h3>
+    <ul>{% for t in a.referral_triggers %}<li>{{ t }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  {% if a.injunction.at_risk %}
+  <div class="alert danger">
+    <h3>⏱️ Possible court-action / injunction language detected</h3>
+    <p class="muted">The letter uses terms like: {{ a.injunction.evidence|join(", ") }}.
+    Court injunctions can be sought within days — this is time-critical.</p>
+  </div>
+  {% endif %}
+
+  {% if a.deadlines %}
+  <div class="alert warn">
+    <h3>Deadline(s) mentioned</h3>
+    <ul>{% for d in a.deadlines %}<li>{{ d.text }} <span class="tag">{{ d.kind }}</span></li>{% endfor %}</ul>
+    <p class="muted">Deadlines are legally serious — confirm the real timeline with a lawyer.</p>
+  </div>
+  {% endif %}
+
+  {% if a.hidden_text_warning %}
+  <div class="alert warn"><h3>Note</h3><p class="muted">{{ a.hidden_text_warning }}</p></div>
+  {% endif %}
+
+  <div class="card">
+    <h3>What this letter is about</h3>
+    <p>{{ a.llm.summary }}</p>
+  </div>
+
+  {% if a.llm.claims %}
+  <div class="card">
+    <h3>Legal claims the letter asserts</h3>
+    {% for c in a.llm.claims %}
+      <div style="margin:.6rem 0;padding-top:.6rem;border-top:1px solid var(--edge)">
+        <span class="tag">{{ c.claim_type.value if c.claim_type.value is defined else c.claim_type }}</span>
+        <div class="quote">“{{ c.quote }}”</div>
+        <p style="margin:.4rem 0 0">{{ c.explanation }}</p>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <h3>Demands, deadline & threats (as stated in the letter)</h3>
+    {% if a.llm.demands %}<p><strong>Demands:</strong></p><ul>{% for d in a.llm.demands %}<li>{{ d }}</li>{% endfor %}</ul>{% endif %}
+    {% if a.llm.deadline_text %}<p><strong>Stated deadline:</strong> {{ a.llm.deadline_text }}</p>{% endif %}
+    {% if a.llm.threatened_consequences %}<p><strong>Threatened consequences:</strong></p><ul>{% for t in a.llm.threatened_consequences %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
+    {% if a.llm.governing_law %}<p><strong>Governing law clause:</strong> {{ a.llm.governing_law }}</p>{% endif %}
+    {% if a.llm.weaknesses %}<p><strong>Possible weaknesses to note:</strong></p><ul>{% for w in a.llm.weaknesses %}<li>{{ w }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+
+  <div class="card">
+    <h3>Your state & non-compete posture</h3>
+    <p>{{ a.jurisdiction_note.note }}</p>
+    {% if a.jurisdiction_note.category %}<p class="muted"><span class="tag">{{ a.jurisdiction_note.category }}</span>
+      general information as of {{ a.jurisdiction_note.as_of }} — not advice about your specific clause.</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <h3>Your options (information, not a recommendation)</h3>
+    <p class="muted">These are general options with trade-offs — the tool does not pick one for you.</p>
+    {% for o in a.options %}
+    <div class="opt">
+      <strong>{{ o.name }}</strong>
+      <p style="margin:.3rem 0">{{ o.description }}</p>
+      <div class="grid2">
+        <div class="for"><span class="muted">Considerations for</span><ul>{% for x in o.considerations_for %}<li>{{ x }}</li>{% endfor %}</ul></div>
+        <div class="against"><span class="muted">Considerations against</span><ul>{% for x in o.considerations_against %}<li>{{ x }}</li>{% endfor %}</ul></div>
+      </div>
+      <p class="muted" style="margin:.3rem 0 0;font-size:.8rem">Reversibility: {{ o.reversibility }} · Effort: {{ o.effort }}</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="alert warn">
+    <h3>Preserve your documents</h3>
+    <p class="muted">{{ a.litigation_hold_warning }}</p>
+  </div>
+
+  <div class="disclaimer">{{ a.disclaimer }}</div>
+  <p class="muted" style="font-size:.78rem">Analyzed with local model <code>{{ a.model_used }}</code> ·
+    network used: {{ "yes" if a.network_used else "no" }} · {{ a.generated_at }}</p>
+
+{% else %}
+  <div class="card">
+    <p>No analysis yet.</p>
+    <p><a class="btn" href="/m/{{ matter.id }}?analyze=1">Run analysis</a></p>
+  </div>
+{% endif %}
+
+<form action="/m/{{ matter.id }}/delete" method="post" style="margin-top:1.5rem">
+  <button class="ghost" type="submit">Delete this matter</button>
+</form>
+
+{% endblock %}

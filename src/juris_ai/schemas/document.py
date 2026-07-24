@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 
 class DocumentType(str, Enum):
     """Supported document types."""
+
     PDF = "pdf"
     DOCX = "docx"
     TXT = "txt"
@@ -19,6 +20,7 @@ class DocumentType(str, Enum):
 
 class DocumentStatus(str, Enum):
     """Document processing status."""
+
     UPLOADING = "uploading"
     QUEUED = "queued"
     PROCESSING = "processing"
@@ -31,6 +33,7 @@ class DocumentStatus(str, Enum):
 
 class DocumentUploadResponse(BaseModel):
     """Schema for document upload response."""
+
     id: UUID
     filename: str
     doc_type: DocumentType
@@ -40,6 +43,7 @@ class DocumentUploadResponse(BaseModel):
 
 class DocumentResponse(BaseModel):
     """Schema for document response."""
+
     id: UUID
     organization_id: UUID
     filename: str
@@ -57,6 +61,7 @@ class DocumentResponse(BaseModel):
 
 class ProcessingStatus(BaseModel):
     """Schema for document processing status."""
+
     document_id: UUID
     status: DocumentStatus
     progress: float = Field(..., ge=0.0, le=100.0)
@@ -68,6 +73,7 @@ class ProcessingStatus(BaseModel):
 
 class DocumentSearchRequest(BaseModel):
     """Schema for document search request."""
+
     query: str = Field(..., min_length=1, max_length=2000)
     collection: str | None = None
     top_k: int = Field(default=10, ge=1, le=100)
@@ -78,6 +84,7 @@ class DocumentSearchRequest(BaseModel):
 
 class SearchResult(BaseModel):
     """Schema for a single search result."""
+
     document_id: UUID
     chunk_id: UUID
     content: str
@@ -89,6 +96,7 @@ class SearchResult(BaseModel):
 
 class DocumentSearchResponse(BaseModel):
     """Schema for document search response."""
+
     results: list[SearchResult]
     total_results: int
     query: str

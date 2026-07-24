@@ -5,14 +5,13 @@ This module creates and configures the FastAPI application with all
 routers, middleware, and exception handlers.
 """
 
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from typing import AsyncGenerator
 
 import structlog
-from fastapi import FastAPI, Request, status
+from fastapi import FastAPI, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from mangum import Mangum
 
 from juris_ai.core.config import settings
 from juris_ai.core.exceptions import (
@@ -67,14 +66,31 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
-    # Configure CORS
+    # Configure CORS — same-origin only, no credentials, no wildcards.
+    # This is a private single-user app; the browser talks to its own origin.
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_credentials=False,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"],
     )
+
+    # Security headers + strict CSP. The CSP is the privacy backstop: the page
+    # cannot reach the internet (no external scripts/styles/images/fetch) even
+    # if a template regresses. (Security review C4/H2.)
+    @app.middleware("http")
+    async def _security_headers(request: Request, call_next):  # type: ignore[no-untyped-def]
+        response: Response = await call_next(request)
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; img-src 'self' data:; "
+            "style-src 'self' 'unsafe-inline'; script-src 'self'; "
+            "frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+        )
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        return response
 
     # Register exception handlers
     register_exception_handlers(app)
@@ -89,9 +105,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     """Register custom exception handlers."""
 
     @app.exception_handler(JurisAIException)
-    async def juris_exception_handler(
-        request: Request, exc: JurisAIException
-    ) -> JSONResponse:
+    async def juris_exception_handler(request: Request, exc: JurisAIException) -> JSONResponse:
         """Handle all Juris-AI custom exceptions."""
         logger.warning(
             "Application error",
@@ -112,9 +126,7 @@ def register_exception_handlers(app: FastAPI) -> None:
         )
 
     @app.exception_handler(AuthenticationError)
-    async def auth_exception_handler(
-        request: Request, exc: AuthenticationError
-    ) -> JSONResponse:
+    async def auth_exception_handler(request: Request, exc: AuthenticationError) -> JSONResponse:
         """Handle authentication errors."""
         return JSONResponse(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -127,9 +139,7 @@ def register_exception_handlers(app: FastAPI) -> None:
         )
 
     @app.exception_handler(AuthorizationError)
-    async def authz_exception_handler(
-        request: Request, exc: AuthorizationError
-    ) -> JSONResponse:
+    async def authz_exception_handler(request: Request, exc: AuthorizationError) -> JSONResponse:
         """Handle authorization errors."""
         return JSONResponse(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -142,9 +152,7 @@ def register_exception_handlers(app: FastAPI) -> None:
         )
 
     @app.exception_handler(RateLimitExceededError)
-    async def rate_limit_handler(
-        request: Request, exc: RateLimitExceededError
-    ) -> JSONResponse:
+    async def rate_limit_handler(request: Request, exc: RateLimitExceededError) -> JSONResponse:
         """Handle rate limit errors."""
         return JSONResponse(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
@@ -159,9 +167,7 @@ def register_exception_handlers(app: FastAPI) -> None:
         )
 
     @app.exception_handler(QuotaExceededError)
-    async def quota_handler(
-        request: Request, exc: QuotaExceededError
-    ) -> JSONResponse:
+    async def quota_handler(request: Request, exc: QuotaExceededError) -> JSONResponse:
         """Handle quota exceeded errors."""
         return JSONResponse(
             status_code=status.HTTP_402_PAYMENT_REQUIRED,
@@ -175,9 +181,7 @@ def register_exception_handlers(app: FastAPI) -> None:
         )
 
     @app.exception_handler(CitationValidationError)
-    async def citation_handler(
-        request: Request, exc: CitationValidationError
-    ) -> JSONResponse:
+    async def citation_handler(request: Request, exc: CitationValidationError) -> JSONResponse:
         """Handle citation validation errors."""
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -203,34 +207,24 @@ def register_exception_handlers(app: FastAPI) -> None:
                     "code": exc.code,
                     "message": exc.message,
                     "details": exc.details,
-                }
+                },
             },
         )
 
 
 def register_routers(app: FastAPI) -> None:
     """Register API routers."""
-    from juris_ai.api.routers import (
-        auth,
-        chat,
-        citations,
-        documents,
-        health,
-    )
+    from juris_ai.api.routers import health, matters
+    from juris_ai.web import ui
 
-    # Health check (no prefix)
+    # Web UI (server-rendered, no prefix) + health check
+    app.include_router(ui.router, tags=["Web"])
     app.include_router(health.router, tags=["Health"])
 
     # API v1 routes
     api_prefix = settings.api_prefix
-    app.include_router(auth.router, prefix=f"{api_prefix}/auth", tags=["Authentication"])
-    app.include_router(chat.router, prefix=f"{api_prefix}/chat", tags=["Chat"])
-    app.include_router(documents.router, prefix=f"{api_prefix}/documents", tags=["Documents"])
-    app.include_router(citations.router, prefix=f"{api_prefix}/citations", tags=["Citations"])
+    app.include_router(matters.router, prefix=f"{api_prefix}/matters", tags=["Matters"])
 
 
 # Create the application instance
 app = create_app()
-
-# Lambda handler (for AWS Lambda deployment via Mangum)
-handler = Mangum(app, lifespan="off")

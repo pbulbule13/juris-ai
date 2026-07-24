@@ -1,5 +1,5 @@
 """API routers for Juris-AI."""
 
-from juris_ai.api.routers import auth, chat, citations, documents, health
+from juris_ai.api.routers import health, matters
 
-__all__ = ["auth", "chat", "citations", "documents", "health"]
+__all__ = ["health", "matters"]

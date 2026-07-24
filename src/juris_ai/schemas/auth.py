@@ -9,6 +9,7 @@ from pydantic import BaseModel, EmailStr, Field
 
 class UserRole(str, Enum):
     """User roles for RBAC."""
+
     ADMIN = "admin"
     ATTORNEY = "attorney"
     PARALEGAL = "paralegal"
@@ -17,6 +18,7 @@ class UserRole(str, Enum):
 
 class UserCreate(BaseModel):
     """Schema for user registration."""
+
     email: EmailStr
     password: str = Field(..., min_length=8, max_length=128)
     full_name: str = Field(..., min_length=1, max_length=255)
@@ -26,6 +28,7 @@ class UserCreate(BaseModel):
 
 class UserResponse(BaseModel):
     """Schema for user response."""
+
     id: UUID
     email: EmailStr
     full_name: str
@@ -39,6 +42,7 @@ class UserResponse(BaseModel):
 
 class TokenResponse(BaseModel):
     """Schema for token response."""
+
     access_token: str
     token_type: str = "bearer"
     expires_in: int = Field(..., description="Token expiration in seconds")
@@ -46,6 +50,7 @@ class TokenResponse(BaseModel):
 
 class LoginResponse(BaseModel):
     """Schema for login response with tokens and user info."""
+
     access_token: str
     refresh_token: str
     token_type: str = "bearer"
@@ -55,4 +60,5 @@ class LoginResponse(BaseModel):
 
 class RefreshTokenRequest(BaseModel):
     """Schema for token refresh request."""
+
     refresh_token: str

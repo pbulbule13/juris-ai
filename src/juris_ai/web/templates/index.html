@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Juris-AI — Understand your letter{% endblock %}
+{% block content %}
+
+{% if not health.available %}
+  <div class="alert warn">
+    <h3>Local model offline</h3>
+    <p class="muted">The local model (Ollama) isn't reachable, so analysis can't run yet.
+    Start Ollama and make sure a model is pulled, then reload.
+    {% if health.error %}<br><span class="muted">({{ health.error }})</span>{% endif %}</p>
+  </div>
+{% elif not health.model_present %}
+  <div class="alert warn">
+    <h3>Model not found</h3>
+    <p class="muted">Ollama is running but <code>{{ health.model }}</code> isn't pulled.
+    Run <code>ollama pull {{ health.model }}</code>. Available: {{ health.models|join(", ") }}.</p>
+  </div>
+{% endif %}
+
+<div class="card">
+  <h3>New matter — understand a cease-and-desist letter</h3>
+  <form action="/new" method="post" enctype="multipart/form-data">
+    <label for="title">Matter name</label>
+    <input type="text" id="title" name="title" required placeholder="e.g. C&D from Acme Corp">
+
+    <div class="grid2">
+      <div>
+        <label for="state">Your US state (2-letter code)</label>
+        <input type="text" id="state" name="jurisdiction_state" maxlength="2"
+               placeholder="e.g. CA — strongly recommended">
+      </div>
+      <div>
+        <label for="opp">Sender / former employer (optional)</label>
+        <input type="text" id="opp" name="opposing_party" placeholder="e.g. Acme Corp">
+      </div>
+    </div>
+
+    <label for="file">Upload the letter (PDF, DOCX, or TXT)</label>
+    <input type="file" id="file" name="letter_file" accept=".pdf,.docx,.txt">
+
+    <label for="paste">…or paste the letter text</label>
+    <textarea id="paste" name="letter_text" placeholder="Paste the full text of the letter here"></textarea>
+
+    <p style="margin-top:1rem"><button type="submit">Analyze offline →</button>
+      <span class="muted" style="margin-left:.6rem">Runs on the local model. May take up to a
+      couple of minutes on a laptop.</span></p>
+  </form>
+</div>
+
+{% if matters %}
+<div class="card">
+  <h3>Your matters</h3>
+  {% for m in matters %}
+    <div style="display:flex;align-items:center;gap:.6rem;padding:.35rem 0;border-top:1px solid var(--edge)">
+      <a href="/m/{{ m.id }}"><strong>{{ m.title }}</strong></a>
+      {% if m.jurisdiction %}<span class="tag">{{ m.jurisdiction }}</span>{% endif %}
+      {% if m.analyzed %}<span class="badge ok">analyzed</span>{% else %}<span class="badge">not analyzed</span>{% endif %}
+      <span class="muted" style="margin-left:auto;font-size:.78rem">{{ m.created_at }}</span>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% endblock %}

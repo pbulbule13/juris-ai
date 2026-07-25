@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 
 class MessageRole(str, Enum):
     """Message role in conversation."""
+
     USER = "user"
     ASSISTANT = "assistant"
     SYSTEM = "system"
@@ -17,6 +18,7 @@ class MessageRole(str, Enum):
 
 class ConversationSource(str, Enum):
     """Source of conversation."""
+
     WEB = "web"
     EMAIL = "email"
     API = "api"
@@ -24,6 +26,7 @@ class ConversationSource(str, Enum):
 
 class ConversationStatus(str, Enum):
     """Conversation status."""
+
     ACTIVE = "active"
     ARCHIVED = "archived"
     FLAGGED = "flagged"
@@ -31,6 +34,7 @@ class ConversationStatus(str, Enum):
 
 class CitationReference(BaseModel):
     """Citation reference in a message."""
+
     citation_id: UUID | None = None
     citation_string: str
     case_name: str | None = None
@@ -41,6 +45,7 @@ class CitationReference(BaseModel):
 
 class ChatRequest(BaseModel):
     """Schema for chat request."""
+
     conversation_id: UUID | None = None
     message: str = Field(..., min_length=1, max_length=32000)
     context: dict[str, Any] | None = None
@@ -50,6 +55,7 @@ class ChatRequest(BaseModel):
 
 class ChatMessage(BaseModel):
     """Schema for a chat message."""
+
     id: UUID
     conversation_id: UUID
     role: MessageRole
@@ -65,6 +71,7 @@ class ChatMessage(BaseModel):
 
 class ChatResponse(BaseModel):
     """Schema for chat response."""
+
     message: ChatMessage
     conversation_id: UUID
     tokens_used: dict[str, int] = {}
@@ -76,6 +83,7 @@ class ChatResponse(BaseModel):
 
 class ConversationCreate(BaseModel):
     """Schema for creating a conversation."""
+
     subject: str | None = None
     source: ConversationSource = ConversationSource.WEB
     thread_id: str | None = None
@@ -84,6 +92,7 @@ class ConversationCreate(BaseModel):
 
 class ConversationSummary(BaseModel):
     """Schema for conversation list item."""
+
     id: UUID
     subject: str | None
     source: ConversationSource
@@ -97,6 +106,7 @@ class ConversationSummary(BaseModel):
 
 class ConversationResponse(BaseModel):
     """Schema for full conversation response."""
+
     id: UUID
     user_id: UUID
     subject: str | None

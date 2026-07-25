@@ -24,83 +24,29 @@ classifiers = [
 ]
 
 dependencies = [
-    # Web Framework
+    # Web Framework (server-rendered, local UI)
     "fastapi>=0.109.0",
     "uvicorn[standard]>=0.27.0",
-    "mangum>=0.17.0",  # Lambda adapter
     "python-multipart>=0.0.6",
-    "websockets>=12.0",
+    "jinja2>=3.1.3",
 
     # Validation & Settings
     "pydantic>=2.5.0",
     "pydantic-settings>=2.1.0",
-    "email-validator>=2.1.0",
 
-    # Database
-    "sqlalchemy[asyncio]>=2.0.25",
-    "asyncpg>=0.29.0",
-    "alembic>=1.13.0",
-    "pgvector>=0.2.4",
+    # Local LLM client (Ollama; OpenAI-compatible surface kept swappable)
+    "httpx>=0.26.0",
 
-    # Redis & Caching
-    "redis>=5.0.0",
-    "hiredis>=2.3.0",
-
-    # AI/ML - LangChain & Agents
-    "langchain>=0.1.0",
-    "langchain-core>=0.1.0",
-    "langchain-community>=0.0.10",
-    "langchain-anthropic>=0.1.0",
-    "langgraph>=0.0.20",
-
-    # LLM Providers
-    "anthropic>=0.18.0",
-    "openai>=1.10.0",
-    "cohere>=4.40",
-
-    # Vector Database
-    "pinecone-client>=3.0.0",
-
-    # Embeddings
-    "sentence-transformers>=2.3.0",
-    "transformers>=4.37.0",
-    "torch>=2.1.0",
-
-    # Document Processing
-    "unstructured[pdf,docx,msg]>=0.12.0",
+    # Document processing (text-layer-first; OCR deferred)
     "pymupdf>=1.23.0",
     "python-docx>=1.1.0",
-    "extract-msg>=0.48.0",
-    "pytesseract>=0.3.10",
-    "pdf2image>=1.17.0",
 
-    # Search & NLP
-    "elasticsearch>=8.11.0",
-    "nltk>=3.8.1",
-    "spacy>=3.7.0",
-
-    # HTTP & Async
-    "httpx>=0.26.0",
-    "aiofiles>=23.2.0",
-
-    # Task Queue
-    "celery[redis]>=5.3.0",
-
-    # AWS SDK
-    "boto3>=1.34.0",
-    "aioboto3>=12.3.0",
-
-    # Security
-    "python-jose[cryptography]>=3.3.0",
-    "passlib[bcrypt]>=1.7.4",
-    "argon2-cffi>=23.1.0",
+    # Local encrypted storage
+    "cryptography>=42.0.0",
+    "keyring>=24.0.0",
 
     # Utilities
-    "python-dateutil>=2.8.2",
-    "tenacity>=8.2.0",
     "structlog>=24.1.0",
-    "orjson>=3.9.0",
-    "pyyaml>=6.0.1",
 ]
 
 [project.optional-dependencies]
@@ -108,32 +54,18 @@ dev = [
     "pytest>=7.4.0",
     "pytest-asyncio>=0.23.0",
     "pytest-cov>=4.1.0",
-    "pytest-env>=1.1.0",
-    "httpx>=0.26.0",
     "ruff>=0.1.0",
     "black>=24.1.0",
     "mypy>=1.8.0",
-    "pre-commit>=3.6.0",
-    "ipython>=8.20.0",
-    "rich>=13.7.0",
 ]
 
-airflow = [
-    "apache-airflow>=2.8.0",
-    "apache-airflow-providers-amazon>=8.0.0",
-    "apache-airflow-providers-celery>=3.5.0",
-    "apache-airflow-providers-redis>=3.5.0",
-]
-
-ml = [
-    "vllm>=0.3.0",
-    "onnxruntime>=1.16.0",
-    "accelerate>=0.26.0",
-    "bitsandbytes>=0.42.0",
-]
+# Deferred milestones (not installed for the local v1):
+#   redacted-cloud path (Euri), RAG (lancedb, sentence-transformers, onnxruntime),
+#   PII redaction (presidio-analyzer, gliner, spacy), internet research (courtlistener),
+#   OCR (pytesseract). Add these per the plan's later phases.
 
 [project.scripts]
-juris-ai = "juris_ai.cli:main"
+juris-ai-analyze = "juris_ai.analysis.analyze:main"
 
 [project.urls]
 Homepage = "https://github.com/juris-ai/juris-ai"
@@ -172,6 +104,9 @@ ignore = [
 [tool.ruff.per-file-ignores]
 "__init__.py" = ["F401"]
 "tests/*" = ["ARG"]
+# FastAPI exception handlers + middleware require a (request, ...) signature
+# even when request is unused.
+"src/juris_ai/api/main.py" = ["ARG001"]
 
 [tool.ruff.isort]
 known-first-party = ["juris_ai"]
@@ -215,6 +150,7 @@ ignore_missing_imports = true
 # Pytest Configuration
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
 asyncio_mode = "auto"

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Juris-AI{% endblock %}</title>
+  <style>
+    :root { --bg:#0f1115; --card:#181b22; --edge:#272b34; --tx:#e7e9ee; --mut:#9aa3b2;
+            --accent:#6ea8fe; --warn:#f0b849; --danger:#f2637e; --ok:#57c98b; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--tx);
+           font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+    a { color:var(--accent); }
+    header { display:flex; align-items:center; gap:.6rem; padding:.9rem 1.2rem;
+             border-bottom:1px solid var(--edge); background:#12141a; position:sticky; top:0; }
+    header .brand { font-weight:700; letter-spacing:.2px; }
+    .badge { font-size:.72rem; padding:.15rem .5rem; border-radius:999px; border:1px solid var(--edge); color:var(--mut); }
+    .badge.ok { color:var(--ok); border-color:#245c40; }
+    .badge.warn { color:var(--warn); border-color:#5c4a1f; }
+    main { max-width:900px; margin:0 auto; padding:1.4rem 1.2rem 4rem; }
+    .disclaimer { background:#1b1e26; border:1px solid var(--edge); border-left:3px solid var(--accent);
+                  padding:.7rem .9rem; border-radius:8px; color:var(--mut); font-size:.86rem; margin:1rem 0; }
+    .card { background:var(--card); border:1px solid var(--edge); border-radius:10px; padding:1rem 1.1rem; margin:.9rem 0; }
+    .card h3 { margin:.1rem 0 .6rem; font-size:1rem; }
+    .alert { border-radius:9px; padding:.75rem .9rem; margin:.7rem 0; }
+    .alert.danger { background:#2a1720; border:1px solid #5a2436; }
+    .alert.warn { background:#241f14; border:1px solid #5c4a1f; }
+    .alert h3 { margin:.1rem 0 .5rem; font-size:.95rem; }
+    label { display:block; font-size:.82rem; color:var(--mut); margin:.7rem 0 .25rem; }
+    input[type=text], textarea, select { width:100%; background:#0e1015; color:var(--tx);
+      border:1px solid var(--edge); border-radius:8px; padding:.55rem .65rem; font:inherit; }
+    textarea { min-height:150px; resize:vertical; }
+    button, .btn { background:var(--accent); color:#08111f; border:none; border-radius:8px;
+      padding:.55rem 1rem; font:inherit; font-weight:600; cursor:pointer; }
+    button.ghost { background:transparent; color:var(--mut); border:1px solid var(--edge); }
+    .muted { color:var(--mut); }
+    .tag { display:inline-block; font-size:.72rem; padding:.1rem .45rem; border-radius:6px;
+           background:#20242d; border:1px solid var(--edge); color:var(--mut); margin-right:.3rem; }
+    ul { margin:.3rem 0 .3rem 1.1rem; padding:0; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+    @media (max-width:640px){ .grid2 { grid-template-columns:1fr; } }
+    .opt { border:1px solid var(--edge); border-radius:9px; padding:.7rem .85rem; margin:.5rem 0; background:#14171d; }
+    .opt .for li { color:#bfe6cf; } .opt .against li { color:#f0c2cd; }
+    .quote { border-left:2px solid var(--edge); padding-left:.6rem; color:var(--mut); font-style:italic; }
+    footer { border-top:1px solid var(--edge); color:var(--mut); font-size:.8rem; padding:1rem 1.2rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="brand">⚖️ Juris-AI</span>
+    {% if local_only %}<span class="badge ok">Local-only · nothing leaves this machine</span>
+    {% else %}<span class="badge warn">Cloud enabled</span>{% endif %}
+    <span style="margin-left:auto"><a href="/">Home</a></span>
+  </header>
+  <main>
+    <div class="disclaimer">
+      <strong>Not legal advice.</strong> This tool explains legal information to help you
+      understand your letter. It is not a lawyer and cannot tell you what to do in your
+      situation. A cease-and-desist can be time-sensitive — if there is a deadline or a
+      threat of court action, consult a licensed attorney in your state promptly.
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>Runs locally on your machine. Analysis uses a local model; no personal
+    information is sent anywhere in this version.</footer>
+</body>
+</html>
